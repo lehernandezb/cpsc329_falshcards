@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPSC 329 Study Flashcards</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const ChevronLeft = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>;
+        const ChevronRight = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>;
+        const Shuffle = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>;
+        const RotateCcw = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>;
+
+        const FlashcardApp = () => {
+            const flashcards = [
+                { q: "What are the main topics covered in CPSC 329?", a: "Security fundamentals, Privacy, Password systems and hash functions, Unix permissions and access control, Network security, Cryptography, Viruses/malware/worms" },
+                { q: "What is the grade breakdown for CPSC 329?", a: "30% Assignments (3×10%), 45% Tutorial worksheets (15×3%), 5% Checkpoints (3×1.67%), 20% Final exam, up to 4% CYBERSEC bonus" },
+                { q: "How many flex days do students get for assignments?", a: "Four flex days total, which can be used on any assignment(s)" },
+                { q: "What is attacker's advantage?", a: "The inherently asymmetric process of protecting systems against adversaries - attackers only need to find one weakness while defenders must protect everything" },
+                { q: "What is the security mindset?", a: "The principle that anyone can design a system they themselves cannot break. The weakest points are the ones you don't see, requiring thinking like an attacker" },
+                { q: "What is patchwork security?", a: "When security is accomplished by addressing individual threats with different solutions, rather than approaching security with a unified framework" },
+                { q: "What are the three elements of the CIA security triad?", a: "Confidentiality (limited access to authorized parties), Integrity (data not tampered or corrupted), Availability (system always accessible when needed)" },
+                { q: "What is jailbreaking in the context of LLMs?", a: "The process of getting around restrictions built into Large Language Models to prevent generating dangerous or harmful content" },
+                { q: "What is the difference between black hat and white hat hackers?", a: "Black hat: hack with malicious intent for personal gain. White hat (ethical hackers): hack with owner's permission to find and fix flaws" },
+                { q: "What is the Economy of Mechanism principle?", a: "Keep the design as simple and small as possible - simpler designs are easier to analyze, test, and validate" },
+                { q: "What is the Fail-Safe Defaults principle?", a: "Base access decisions on permission rather than exclusion - default to lack of access (whitelist vs blacklist)" },
+                { q: "What is the Psychological Acceptability principle?", a: "The human interface should be designed for ease of use so users routinely and automatically apply protection mechanisms correctly" },
+                { q: "What is the Open Design principle?", a: "The design should not be secret - security mechanisms should not rely on security through obscurity" },
+                { q: "What is Kerckhoff's principle?", a: "The system should not require secrecy, and it should not be a problem if it falls into enemy hands (from 1883)" },
+                { q: "What is the Separation of Privilege principle?", a: "A protection mechanism requiring two keys to unlock is more robust than one requiring only a single key" },
+                { q: "What is the Least Common Mechanism principle?", a: "Minimize the amount of mechanism common to more than one user and depended on by all users" },
+                { q: "What is the Least Privilege principle?", a: "Every program and user should operate using the least set of privileges necessary to complete the job" },
+                { q: "What is the Complete Mediation principle?", a: "Every access to every object must be checked for authority - multiple security checkpoints are better than one" },
+                { q: "What is the Work Factor principle?", a: "Compare the cost of circumventing the mechanism with the resources of a potential attacker" },
+                { q: "What is the Evidence Production principle?", a: "Mechanisms that reliably record that a compromise occurred can sometimes be used instead of mechanisms that completely prevent loss" },
+                { q: "What is security theatre?", a: "Security measures that give the impression of security to users without providing actual security in a strict sense" },
+                { q: "How does Canadian privacy law define privacy?", a: "An individual's right to be free from intrusion or interference by others, including their body, personal information, thoughts, communications, and spaces" },
+                { q: "What is the basis of American privacy law?", a: "The Fourth Amendment, which protects anything that falls under 'reasonable expectations of privacy'" },
+                { q: "What is secondary use of data?", a: "When data is used for a purpose other than what it was originally intended for - generally not permitted without legal justification" },
+                { q: "What are Canada's two federal privacy laws?", a: "The Privacy Act (applies to public sector/government) and PIPEDA (applies to private sector/businesses)" },
+                { q: "What does PIPEDA stand for?", a: "Personal Information Protection and Electronic Documents Act - Canada's private-sector privacy law" },
+                { q: "What are the 10 PIPEDA principles?", a: "1) Identify purpose 2) Obtain consent 3) Limit collection 4) Limit use/disclosure/retention 5) Use safeguards 6) Give access 7) Be accurate 8) Be open 9) Be accountable 10) Provide recourse" },
+                { q: "What privacy laws apply in Alberta?", a: "PIPA for private sector, ATIA and POPA for public sector (replaced FOIP in June 2025)" },
+                { q: "What is required for federally-funded research involving humans?", a: "Prior approval of a Research Ethics Board (REB) and compliance with TCPS (Tri-Council Policy Statement)" },
+                { q: "What is the difference between identification, authentication, and authorization?", a: "Identification: establishing identity. Authentication: corroborating identity with evidence. Authorization: determining if a request should be granted" },
+                { q: "What are the four categories of authentication tools?", a: "Something you are (biometrics), Something you have (tokens/cards), Something you know (passwords), Something in context (location/time)" },
+                { q: "What does CAPTCHA stand for?", a: "Completely Automated Public Turing test to tell Computers and Humans Apart" },
+                { q: "What is a Turing test?", a: "A challenge to determine which of two entities is human and which is AI, relying only on text-based interactions" },
+                { q: "What are the two types of biometrics?", a: "Physiological (fingerprint, iris, facial recognition) and Behavioural (typing, handwriting, gait)" },
+                { q: "What are the requirements for a good biometric trait?", a: "Universal (everyone has it), Unique (no two people same), Permanent (doesn't change), Measurable (easy to read/compare)" },
+                { q: "What are the two types of biometrics errors?", a: "False positive (user authenticated when they shouldn't be) and False negative (legitimate user denied)" },
+                { q: "What was the Manchester Airport facial recognition threshold issue?", a: "Initially set to 80% certainty to match passport photos, but quickly changed to 30% due to poor performance" },
+                { q: "What are problems with security questions?", a: "Inapplicable, not memorable, easily guessable, ambiguous, or publicly available information" },
+                { q: "How did the Sarah Palin email hack occur?", a: "A 4chan user hacked gov.palin@yahoo.com by searching/guessing the security questions for account recovery" },
+                { q: "What is a one-time password (OTP)?", a: "A password only valid for one login session, usually with a timestamp - resistant to most standard password attacks" },
+                { q: "What is risk-based authentication (RBA)?", a: "When users are only challenged to re-prove identity under suspicious circumstances (new device, location, time, etc.)" },
+                { q: "What is multi-factor authentication (MFA)?", a: "When multiple layers of authentication are required from different categories - users must pass all tests" },
+                { q: "What is the contradiction with good passwords?", a: "They should be both memorable and unguessable - which are conflicting requirements" },
+                { q: "What are common password attack methods?", a: "Guessing, server compromise, social engineering/phishing, client-side malware, network-based attacks (man-in-the-middle)" },
+                { q: "What is a dictionary attack?", a: "Attackers try all passwords in their database of common/leaked passwords to find one that is accepted" },
+                { q: "What is credential stuffing?", a: "When a username/password pair that works for one site is used to attempt login to other sites" },
+                { q: "What are online guessing barriers?", a: "Rate limiting/server timeout, CAPTCHA tests, and requiring hard-to-guess passwords in allowed tries" },
+                { q: "What two factors determine password security?", a: "1) Password domain (number of possible passwords) 2) How randomly the password is chosen from that domain" },
+                { q: "What is the problem with minimum compliance for password rules?", a: "Password complexity requirements can hinder security if users only meet the minimum (e.g., 'Password1!')" },
+                { q: "What are the 2024 NIST password guidelines (1-4)?", a: "1) No complexity requirements 2) Require 8+ characters 3) Allow 64+ characters 4) Allow any character including spaces/Unicode" },
+                { q: "What are the 2019 NIST password guidelines (5-9)?", a: "5) Blocklist common passwords 6) No password hints/secret questions 7) Use 2FA/MFA 8) Allow copy-paste 9) At least 10 attempts before lockout" },
+                { q: "Why shouldn't you force periodic password resets?", a: "Promotes reuse, writing down passwords, less secure choices, easier resets, superficial transformations, false security, user frustration, obscures real attacks" },
+                { q: "What is a hash function?", a: "A function that maps input strings of arbitrary length to outputs of fixed length (called hash or digest)" },
+                { q: "What are the requirements for a cryptographically secure hash function?", a: "1) Reasonably fast to compute 2) Preimage resistant 3) Resistant to both strong and weak collisions" },
+                { q: "What is preimage resistance?", a: "Given an arbitrary digest y, it is computationally infeasible to find an input x such that h(x) = y" },
+                { q: "What is a weak collision?", a: "Given a particular input x, being able to find a second input y such that H(x) = H(y) - also called second preimage resistance" },
+                { q: "What is a strong collision?", a: "Being able to find any pair of two inputs, x and y, such that H(x) = H(y)" },
+                { q: "Why can't we use MD5 or SHA-1 for security?", a: "Both have known collisions - when a hash function has a known collision, it must be thrown out and replaced" },
+                { q: "What is the birthday paradox in hash collisions?", a: "If you have n possible output values, after about √n random trials you will find some collision with high probability" },
+                { q: "What is the current standard cryptographic hash function?", a: "SHA-256 (part of SHA-2 family), developed by NSA and published in 2001, producing 256-bit digests" },
+                { q: "Why store password hashes instead of plaintext?", a: "In the event of a database breach, attackers steal hashes instead of actual passwords, reducing damage" },
+                { q: "What is multihashing?", a: "Hashing a password multiple times to increase the time taken to crack it (e.g., 100,000 iterations)" },
+                { q: "What is a rainbow table?", a: "A precomputed list of probable passwords and their hashes, used to speed up dictionary attacks" },
+                { q: "What is password salting?", a: "Mixing a string (salt) with the original password before hashing - the salt is stored with username and hash but is not secret" },
+                { q: "How does salting defend against rainbow tables?", a: "Attackers must create separate rainbow tables for each salt value, making precomputation impractical" },
+                { q: "What are checksums used for?", a: "To verify file integrity by comparing hash values before and after potential tampering" },
+                { q: "What is HTML?", a: "Hypertext Markup Language - the language used to write webpages" },
+                { q: "What is the difference between client and server?", a: "Server: computer hosting the website (usually specialized hardware). Client: device viewing the website" },
+                { q: "What is the difference between client-side and server-side code?", a: "Client-side: run by browser (HTML, CSS, JavaScript). Server-side: run by server (Python, SQL, PHP, Perl, Ruby)" },
+                { q: "Where should password verification be done?", a: "On the server side - client-side verification is insecure as users control the client" },
+                { q: "What are common injection attacks?", a: "SQL injection, Cross-site scripting (XSS), and HTML injection - based on injecting malicious code into web applications" },
+                { q: "What is client-side mediation?", a: "When clicking 'submit' triggers code that validates data before sending to server - unreliable for security" },
+                { q: "Why is client-side mediation insecure for validation?", a: "Users can disable JavaScript, communicate with server directly, and edit all client-side data" },
+                { q: "Where can websites store session/state information?", a: "URL parameters, hidden form fields, cookies - but users can edit all of these" },
+                { q: "What is the advantage of client-side validation?", a: "Speed and better user interface - but always perform security checks server-side" },
+                { q: "What is an operating system?", a: "The collection of software that directs a computer's operations - manages programs, resources, storage, I/O, communication, and access control" },
+                { q: "What are the three types of confinement for untrusted programs?", a: "Physical (separate hardware), Temporal (same device, different times), Logical (impression of being alone on system)" },
+                { q: "What is a virtual machine (VM)?", a: "A simulated operating system running on a host device - multiple VMs can run simultaneously" },
+                { q: "What is a hypervisor?", a: "A virtual machine monitor (VMM) that manages VMs - can run on a base OS or directly on hardware" },
+                { q: "What is the Java Virtual Machine (JVM)?", a: "A VM used to run code in a platform-independent environment - the monitor is the Java Runtime Environment (JRE)" },
+                { q: "What is the security assumption for VMs?", a: "If malware infects guest OS/applications, it should not affect the host or other VMs - requires secure VMM isolation" },
+                { q: "What are unintentional communication channels between VMs?", a: "Shared resources like system clock and CPU cycles that can be used for indirect communication and information leakage" },
+                { q: "What are the three types of file permissions in Unix?", a: "Read (view contents), Write (change contents), Execute (run file or navigate into directory)" },
+                { q: "What does it mean to execute a directory?", a: "It means you can navigate into it (cd command)" },
+                { q: "What does writing a directory mean?", a: "It means you can create or delete files in the directory" },
+                { q: "What is the root directory in Unix?", a: "Denoted by '/', it is the top of the file tree structure - all files are organized starting from this root" },
+                { q: "What do '.', '..', and '~' mean in Unix paths?", a: "'.': current directory, '..': parent directory, '~': current user's home directory" },
+                { q: "What does ls -l show?", a: "Full file details including permissions, owner, group, size, and modification date" },
+                { q: "What is stored in an inode?", a: "UID/GID of owner, file type, size, memory location, access/modification times, and access control permissions" },
+                { q: "What does the permissions string format look like?", a: "Filetype (- or d) followed by owner, group, and universal permissions (rwx for each)" },
+                { q: "What are the two types of Unix users?", a: "Regular users (people) and system users (processes)" },
+                { q: "What does each Unix user have?", a: "User ID, Primary group ID, and Password" },
+                { q: "What is stored in /etc/passwd?", a: "List of all system users in format: name:password:uid:gid:fullinfo:home_dir:shell" },
+                { q: "What is the root user?", a: "The superuser/administrator with UID=0 who can read/write any file, modify the OS, and act as any other user" },
+                { q: "What does sudo stand for?", a: "'superuser do' - allows users to run programs as other users (root by default)" },
+                { q: "What are sudoers?", a: "Users who can run sudo commands - specified in /etc/sudoers file (must be edited with visudo)" },
+                { q: "What is the difference between sudo and su?", a: "sudo: execute command as another user (requires your password). su: switch to another user account (requires their password)" },
+                { q: "What do chmod numeric permissions mean?", a: "Each permission group (user/group/other) is represented by a number 0-7, where r=4, w=2, x=1" },
+                { q: "What does chmod 651 mean?", a: "User: rw- (6), Group: r-x (5), Other: --x (1)" },
+                { q: "What are the three permission-changing commands?", a: "chown (change owner/group), chgrp (change group only), chmod (change permissions)" },
+                { q: "Why are password hashes stored in /etc/shadow instead of /etc/passwd?", a: "/etc/passwd is readable by all users - /etc/shadow provides better security by restricting access to password hashes" },
+                { q: "What are POSIX ACLs?", a: "Access Control Lists that allow much more fine-grained access control than standard Unix permissions" },
+                { q: "What is a computer network?", a: "A set of autonomous devices connected in a way that allows them to exchange information" },
+                { q: "What is the difference between LAN and WAN?", a: "LAN (Local Area Network): devices in physical proximity (e.g., home/business). WAN (Wide Area Network): large geographic coverage (e.g., internet)" },
+                { q: "What is a Network Interface Controller (NIC)?", a: "Hardware component that allows a CPU to interact with a network - tailored to different protocols (Ethernet, WiFi, Bluetooth, cellular)" },
+                { q: "What is a network switch?", a: "A device that redirects network traffic at the network layer using a table of which NICs connect to which ports" },
+                { q: "What is a MAC address?", a: "Media Access Control address - a 'unique' 12 hexadecimal digit identifier for each NIC on a network" },
+                { q: "How can you view your computer's network interfaces?", a: "Windows: ipconfig -all, Mac: ifconfig -a, Linux: ip a" },
+                { q: "Can MAC addresses be changed?", a: "Yes, modern systems allow changing MAC addresses (for security/privacy), but can't have two same addresses on same LAN" },
+                { q: "What is a router's role?", a: "Manages traffic to connect LANs into a WAN, directing traffic according to IP addressing system" },
+                { q: "What is a gateway router?", a: "Connects a LAN to the wider network, while internal routers connect routers to each other in the WAN" },
+                { q: "What is an ISP?", a: "Internet Service Provider - leases gateway routers to companies/homes and maintains infrastructure for internet access" },
+                { q: "What is the traceroute utility?", a: "Allows testing possible routes and delays between two points in a network (traceroute on Linux/Mac, tracert on Windows)" },
+                { q: "What is an IPv4 address?", a: "A 32-bit number used as device identifier on internet, written as four numbers 0-255 (e.g., 192.168.56.32)" },
+                { q: "What is IPv6?", a: "Uses 128-bit addresses to handle growth in internet devices, written as 8 groups of hexadecimal numbers" },
+                { q: "What is localhost?", a: "The hostname that resolves to 127.0.0.1, used for loopback networking (device sending communication to itself)" },
+                { q: "What is the 127.*.*.* IP range used for?", a: "Reserved for loopback networking (device communicating with itself), used for debugging" },
+                { q: "What are private vs public IP addresses?", a: "Private: used in LANs, can't be reached from public internet. Public: contactable from anywhere, used for routers/servers" },
+                { q: "What are the private IP address ranges?", a: "10.*.*.*, 172.16.0.* - 172.16.3.*, and 192.168.*.*" },
+                { q: "What is NAT?", a: "Network Address Translation - how routers hide private IPs from outside world, acting as intermediary" },
+                { q: "What are advantages of separating private/public IPs?", a: "Security, privacy, single filtering point, adapts to moving devices, allows IP address reuse" },
+                { q: "What is the ping utility?", a: "Software for diagnosing network problems - sends echo request and tracks response timing" },
+                { q: "What is a subnet?", a: "A range of IP addresses - all devices on a private network share the same subnet" },
+                { q: "What are the two components of a subnet address?", a: "Subnet ID (address bits that cannot change) and Network ID (bits that can change for specific devices)" },
+                { q: "What is CIDR notation?", a: "Notation with integer indicating number of subnet bits (e.g., 192.168.56.0/24 means 24-bit subnet ID)" },
+                { q: "What is a subnet mask?", a: "Indicates subnet ID length (e.g., 255.255.255.0 for 24-bit subnet ID)" },
+                { q: "What is a network port?", a: "An abstraction used by OS to allow processes to communicate - identified by 16-bit unsigned integer (0-65535)" },
+                { q: "What are common default ports?", a: "20/21: FTP, 22: SSH, 53: DNS, 80: HTTP, 443: HTTPS. Ports 1024-65535 available for custom use" },
+                { q: "What does it mean for a port to be open?", a: "The port is accepting incoming connections (e.g., port 80 open means can request webpages)" },
+                { q: "What is port scanning?", a: "The process of testing to see which ports are open on a device" },
+                { q: "What is NMAP?", a: "Network Mapper - standard free, open-source tool for performing network scans to find devices, OS, ports, vulnerabilities" },
+                { q: "What is host discovery?", a: "Identifying all active IP addresses in a given range by sending pings to every IP in the subnet" },
+                { q: "What does nmap -sn do?", a: "Basic ping scan to see which hosts are online" },
+                { q: "What does nmap -sL do?", a: "List scan - non-invasive scan that lists IPs and hostnames on the subnet" },
+                { q: "What does nmap -p do?", a: "Specify specific ports to scan (default is ports 1-1000)" },
+                { q: "What does nmap -O do?", a: "Attempt to identify operating systems of scanned hosts" },
+                { q: "What does nmap --script=vuln do?", a: "Run NMAP vulnerability scanning script to look for known security vulnerabilities" },
+                { q: "What are the 5 ethics rules for using NMAP?", a: "1) Get permission 2) Be clear about intentions 3) Make scan non-intrusive 4) Don't scan from work/school 5) Make scans non-traceable" },
+                { q: "What is a vulnerability assessment?", a: "Documenting network assets (data, hardware, devices) and carefully searching for potential security vulnerabilities" },
+                { q: "What is the Domain Name System (DNS)?", a: "System for assigning human-readable names to IP addresses, including resolution system and databases" },
+                { q: "What is a hostname?", a: "Human-readable name for a device (e.g., cslinux.ucalgary.ca) - always corresponds to physical device" },
+                { q: "What is a URL?", a: "Uniform Resource Locator - consists of protocol, hostname, and filename (e.g., https://www.frogstore.com/index.html)" },
+                { q: "What are Top-Level Domains (TLD)?", a: "Domains immediately after root (e.g., .com, .org, .net, .edu, .gov, .ca) - about 1600 total, administered by IANA" },
+                { q: "What is Google Dig used for?", a: "Utility to input a hostname and find corresponding IP address (similar to nslookup or ping)" },
+                { q: "What is a reverse DNS lookup?", a: "Finding the hostname (where possible) for a given IP address" },
+                { q: "How are hostnames resolved to IPs?", a: "Computer queries configured DNS server, which checks cache or looks up IP from authoritative nameserver for that domain" },
+                { q: "What is DNS cache poisoning?", a: "Attackers redirect traffic by giving DNS server a false record that gets cached - done by hacking insecure systems" },
+                { q: "How can users protect against DNS cache poisoning?", a: "Set up alternate DNS server, such as Google Public DNS (8.8.8.8)" },
+                { q: "What is a DNS sinkhole?", a: "Custom DNS server that prevents attacks by redirecting traffic away from unwanted sites (null record or custom IP)" },
+                { q: "What is Wi-Fi?", a: "Set of protocols used to transmit network data over short-range radio waves - only works for short distances" },
+                { q: "Why is Wi-Fi traffic visible to others?", a: "Sends radio waves through air - anyone nearby can see traffic (contents usually encrypted, but traffic itself visible)" },
+                { q: "What is promiscuous mode/monitor mode?", a: "NIC mode that allows reading all traffic your device picks up, not just traffic meant for that device" },
+                { q: "What is Wireshark?", a: "GUI-based packet analyzer that reads and displays all network traffic sent to a NIC, with filtering capabilities" },
+                { q: "What is a VPN?", a: "Virtual Private Network - secure connection between device and network through untrusted medium (internet), often with encryption" },
+                { q: "What are VPN use cases?", a: "Remote work, accessing secure devices/files, hiding browsing from ISP, bypassing geographic filters" },
+                { q: "What are tracking methods besides IP address?", a: "Cookies, browser fingerprint, timing analysis, malware (e.g., keylogging)" },
+                { q: "What are VPN pros?", a: "Available almost anywhere, difficult for law enforcement to obtain information" },
+                { q: "What are VPN cons?", a: "Need to trust the VPN provider, using one might be suspicious, only protects communication to endpoint" },
+                { q: "What is onion routing?", a: "Technique allowing secure, anonymous communication using layers of nested encryption - each node only sees previous and next step" },
+                { q: "What is Tor?", a: "The Onion Router - largest onion-routing network, goal is to hide browsing from ISPs, government, eavesdroppers, routers" },
+                { q: "What is the deep web?", a: "Content available through normal browsers but not indexed by search engines (password-protected, dynamically generated, etc.)" },
+                { q: "What is the dark web?", a: "Network based on internet requiring special software/browsers to access - uses different protocols from www standard" },
+                { q: "What is the .onion suffix?", a: "Domain names on Tor network - change frequently due to anonymity, many spoof addresses exist" },
+                { q: "What are Tor pros?", a: "Don't need to trust relay nodes as much as VPN, only exit node sees final message" },
+                { q: "What are Tor cons?", a: "Can be slow, vulnerable to timing analysis, Tor traffic easily recognizable" },
+                { q: "Why were network systems initially insecure?", a: "Internet systems and protocols were not initially designed with security in mind - security was patched in afterwards" },
+                { q: "What are basic network protocol security flaws?", a: "Plaintext transmission (eavesdropping), no source authentication (IP spoofing), no integrity checking (packet modification), no bandwidth constraints (DoS)" },
+                { q: "What problems can cryptography solve in networks?", a: "Authenticate parties, prevent reading web traffic, prevent traffic modification - but cannot prevent someone sending traffic at all" },
+                { q: "What is a Denial of Service (DoS) attack?", a: "Attack aiming to make a service unavailable to intended users, typically by flooding the service with requests" },
+                { q: "What is a DDoS attack?", a: "Distributed Denial of Service - requests come from multiple different sources" },
+                { q: "What network components can be flooded in DoS?", a: "The network itself, the application, or the connection at the receiver" },
+                { q: "What is a SYN flood?", a: "Type of DoS attack where adversary floods OS with TCP SYN connection requests" },
+                { q: "What is a firewall?", a: "Barrier that controls network traffic between networks - can be network-based or host-based" },
+                { q: "How do traditional firewalls filter packets?", a: "Based on source/destination IP, ports used, and protocols run - can block, reject, or allow" },
+                { q: "What are the two firewall approaches?", a: "1) Block only dangerous traffic 2) Allow only approved traffic (more secure)" },
+                { q: "What are common firewall tools?", a: "UFW (Uncomplicated Firewall) for Linux, pfSense as open-source option" },
+                { q: "What are firewall pros?", a: "Good security for low cost, single filtering point for entire LAN, simple to set up" },
+                { q: "What are firewall cons?", a: "Can be breached if not maintained, possible to hide communication in benign traffic, can't protect against insider attacks/infected devices" },
+                { q: "What is an IDS?", a: "Intrusion Detection System - detects and records potentially dangerous traffic" },
+                { q: "What is an IPS?", a: "Intrusion Protection System - detects and responds to (e.g., rejects) potentially dangerous traffic" },
+                { q: "What is a next generation firewall?", a: "Modern firewall using traditional rules combined with other security systems like IDS/IPS" },
+                { q: "What was the 2024 Crowdstrike outage?", a: "American cybersecurity company crashed Windows devices worldwide in July 2024 due to IDS/IPS update" }
+            ];
+
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [isFlipped, setIsFlipped] = useState(false);
+            const [shuffledCards, setShuffledCards] = useState(flashcards);
+            const [viewedCards, setViewedCards] = useState(new Set([0]));
+
+            useEffect(() => {
+                const handleKeyPress = (e) => {
+                    if (e.key === 'ArrowRight') handleNext();
+                    else if (e.key === 'ArrowLeft') handlePrevious();
+                    else if (e.key === ' ') {
+                        e.preventDefault();
+                        setIsFlipped(!isFlipped);
+                    }
+                };
+                window.addEventListener('keydown', handleKeyPress);
+                return () => window.removeEventListener('keydown', handleKeyPress);
+            }, [currentIndex, isFlipped]);
+
+            const handleNext = () => {
+                setIsFlipped(false);
+                const nextIndex = (currentIndex + 1) % shuffledCards.length;
+                setCurrentIndex(nextIndex);
+                setViewedCards(prev => new Set([...prev, nextIndex]));
+            };
+
+            const handlePrevious = () => {
+                setIsFlipped(false);
+                const prevIndex = currentIndex === 0 ? shuffledCards.length - 1 : currentIndex - 1;
+                setCurrentIndex(prevIndex);
+                setViewedCards(prev => new Set([...prev, prevIndex]));
+            };
+
+            const handleShuffle = () => {
+                const shuffled = [...flashcards].sort(() => Math.random() - 0.5);
+                setShuffledCards(shuffled);
+                setCurrentIndex(0);
+                setIsFlipped(false);
+                setViewedCards(new Set([0]));
+            };
+
+            const handleReset = () => {
+                setShuffledCards(flashcards);
+                setCurrentIndex(0);
+                setIsFlipped(false);
+                setViewedCards(new Set([0]));
+            };
+
+            const currentCard = shuffledCards[currentIndex];
+            const progress = ((viewedCards.size / shuffledCards.length) * 100).toFixed(0);
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="text-center mb-8">
+                            <h1 className="text-4xl font-bold text-gray-800 mb-2">CPSC 329 Study Flashcards</h1>
+                            <p className="text-gray-600">Network Security & Privacy • Fall 2025</p>
+                            <div className="mt-4">
+                                <div className="text-sm text-gray-600 mb-2">
+                                    Progress: {viewedCards.size} / {shuffledCards.length} cards viewed ({progress}%)
+                                </div>
+                                <div className="w-full bg-gray-200 rounded-full h-2">
+                                    <div 
+                                        className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+                                        style={{ width: `${progress}%` }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-2xl shadow-2xl p-8 mb-6 min-h-96 flex flex-col justify-center relative cursor-pointer"
+                             onClick={() => setIsFlipped(!isFlipped)}>
+                            <div className="absolute top-4 right-4 text-sm text-gray-500">
+                                Card {currentIndex + 1} of {shuffledCards.length}
+                            </div>
+                            
+                            <div className="flex-1 flex items-center justify-center">
+                                <div className="text-center px-4">
+                                    {!isFlipped ? (
+                                        <>
+                                            <div className="text-sm text-indigo-600 font-semibold mb-4">QUESTION</div>
+                                            <p className="text-2xl text-gray-800 leading-relaxed">{currentCard.q}</p>
+                                            <p className="text-sm text-gray-400 mt-6">Click to reveal answer</p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <div className="text-sm text-green-600 font-semibold mb-4">ANSWER</div>
+                                            <p className="text-xl text-gray-700 leading-relaxed">{currentCard.a}</p>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex gap-4 justify-center items-center flex-wrap">
+                            <button
+                                onClick={handlePrevious}
+                                className="flex items-center gap-2 px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors"
+                            >
+                                <ChevronLeft />
+                                Previous
+                            </button>
+                            
+                            <button
+                                onClick={handleShuffle}
+                                className="flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors"
+                            >
+                                <Shuffle />
+                                Shuffle
+                            </button>
+                            
+                            <button
+                                onClick={handleReset}
+                                className="flex items-center gap-2 px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors"
+                            >
+                                <RotateCcw />
+                                Reset
+                            </button>
+                            
+                            <button
+                                onClick={handleNext}
+                                className="flex items-center gap-2 px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors"
+                            >
+                                Next
+                                <ChevronRight />
+                            </button>
+                        </div>
+
+                        <div className="mt-8 text-center text-sm text-gray-600">
+                            <p>💡 Tip: Click on the card to flip between question and answer</p>
+                            <p className="mt-2">Use keyboard: ← Previous | → Next | Space to flip</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<FlashcardApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
